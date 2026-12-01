@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/tests"
 )
 
 // A checklist item, an attachment and a comment are created on their card's

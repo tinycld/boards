@@ -3,8 +3,8 @@ package boards
 import (
 	"fmt"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Sub-tasks: the parent rollup, and the guard that keeps the tree sane.

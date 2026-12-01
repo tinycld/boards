@@ -5,8 +5,8 @@ import (
 
 	"roci.dev/fracdex"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Fractional ranks, server side.

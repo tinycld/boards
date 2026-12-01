@@ -3,7 +3,7 @@ package boards
 import (
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Suppressing the per-card hooks during a bulk import.

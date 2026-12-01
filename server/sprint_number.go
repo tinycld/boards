@@ -1,7 +1,7 @@
 package boards
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Per-board sprint numbers — the 4 in "Sprint 4".

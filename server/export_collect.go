@@ -3,8 +3,8 @@ package boards
 import (
 	"sort"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Reading a whole board into the export shapes.

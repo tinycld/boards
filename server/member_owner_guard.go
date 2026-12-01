@@ -1,8 +1,8 @@
 package boards
 
 import (
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Surfaced verbatim in the Share dialog's error banner — write it for humans.

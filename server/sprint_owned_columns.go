@@ -3,7 +3,7 @@ package boards
 import (
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The server-owned columns on boards_sprints, and the one way to write them.

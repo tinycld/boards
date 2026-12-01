@@ -3,7 +3,7 @@ package boards
 import (
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"tinycld.org/core/logging"
 	"tinycld.org/core/sharequota"

@@ -1,8 +1,8 @@
 package boards
 
 import (
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Card watchers: who is told when a card they follow changes.

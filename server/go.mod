@@ -18,7 +18,7 @@ go 1.27.1
 require (
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/pocketbase/dbx v1.12.0
-	github.com/pocketbase/pocketbase v0.40.4
+	ganigeorgiev.com/pocketbase/pocketbase v0.40.4
 	roci.dev/fracdex v0.0.0-20241211175510-82d7df79e312
 	tinycld.org/core v0.0.0
 )

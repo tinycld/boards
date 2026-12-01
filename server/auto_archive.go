@@ -3,8 +3,8 @@ package boards
 import (
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Auto-archive: cards that have sat in a done or canceled list for longer

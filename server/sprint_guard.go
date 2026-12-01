@@ -3,8 +3,8 @@ package boards
 import (
 	"fmt"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The sprint invariants a rule cannot express. FAILS THE WRITE, the

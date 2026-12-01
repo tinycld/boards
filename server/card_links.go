@@ -3,8 +3,8 @@ package boards
 import (
 	"fmt"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Card links: the two things the rules and the unique index cannot say, and
