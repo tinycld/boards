@@ -75,7 +75,7 @@ jobs:
       # step doesn't depend on whatever ubuntu-latest ships.
       - uses: actions/setup-node@v5
         with:
-          node-version: '24'
+          node-version: '26'
       - name: Assemble workspace (app + core)
         working-directory: ws
         run: |
@@ -223,7 +223,7 @@ jobs:
       - uses: actions/setup-node@v5
         if: steps.specs.outputs.found == 'true'
         with:
-          node-version: '24'
+          node-version: '26'
       - name: Assemble workspace (app + core)
         if: steps.specs.outputs.found == 'true'
         working-directory: ws
