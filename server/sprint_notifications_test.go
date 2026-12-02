@@ -3,7 +3,7 @@ package boards
 import (
 	"testing"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The sprint notice: every board member except the actor, on start and on

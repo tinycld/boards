@@ -1,8 +1,8 @@
 package boards
 
 import (
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The epic points rollup: points_total / points_done on boards_epics.

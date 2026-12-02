@@ -3,7 +3,7 @@ package boards
 import (
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Who is behind a write.

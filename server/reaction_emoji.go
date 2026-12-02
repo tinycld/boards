@@ -3,7 +3,7 @@ package boards
 import (
 	"fmt"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	coreemoji "tinycld.org/core/emoji"
 )
 

@@ -3,7 +3,7 @@ package boards
 import (
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How a rollup that is bound on boards_cards (an epic's points, a sprint's

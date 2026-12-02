@@ -1,7 +1,7 @@
 package boards
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The PR rollup: pr_state / pr_review_state on boards_cards.

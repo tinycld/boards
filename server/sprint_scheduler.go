@@ -3,8 +3,8 @@ package boards
 import (
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The sprint sweep: on boards that plan in sprints, the daily snapshot every
