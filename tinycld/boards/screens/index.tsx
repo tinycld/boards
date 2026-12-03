@@ -1,9 +1,10 @@
 import { eq } from '@tanstack/db'
 import { DocumentTitle } from '@tinycld/core/components/DocumentTitle'
 import { LoadingState } from '@tinycld/core/components/LoadingState'
-import { useOrgHref } from '@tinycld/core/lib/org-routes'
+import { useLandingRedirect } from '@tinycld/core/lib/landing-redirect'
+import { appHref, useOrgHref } from '@tinycld/core/lib/org-routes'
 import { useStore } from '@tinycld/core/lib/pocketbase'
-import { type Href, Redirect, useLocalSearchParams } from 'expo-router'
+import { type Href, useLocalSearchParams } from 'expo-router'
 import { materialize } from 'pbtsdb'
 import { useSyncExternalStore } from 'react'
 import { View } from 'react-native'
@@ -35,8 +36,18 @@ export default function BoardsIndex() {
     const activeProjectId = useBoardsUIStore(s => s.activeProjectId)
     const isHydrated = useStoreHydrated()
     const focusedLink = useFocusedLink(paramString(params.focused))
+    const isLoading = projectsLoading || !isHydrated || focusedLink.isLoading
 
-    if (projectsLoading || !isHydrated || focusedLink.isLoading) {
+    // A replace, not a push: this route only passes the reader on, so it
+    // leaves no history entry of its own. Back from the board returns to what
+    // was on screen before — the board (and card) a search hit or a
+    // notification was followed from, which stays beneath, parked.
+    const projectId = resolveActiveProjectId(activeProjectId, projects, archivedProjects)
+    const board = [...projects, ...archivedProjects].find(p => p.id === projectId)
+    const target = focusedLink.href ?? (board ? boardHref(orgHref, boardSegment(board)) : null)
+    useLandingRedirect(appHref('boards'), isLoading ? null : target)
+
+    if (isLoading) {
         return (
             <View className="flex-1 bg-background">
                 <DocumentTitle pkg="Boards" title="Boards" />
@@ -44,16 +55,7 @@ export default function BoardsIndex() {
             </View>
         )
     }
-
-    // A replace, not a push: this route only passes the reader on, so it
-    // leaves no history entry of its own. Back from the board returns to what
-    // was on screen before — the board (and card) a search hit or a
-    // notification was followed from, which stays beneath, parked.
-    if (focusedLink.href) return <Redirect href={focusedLink.href} />
-
-    const projectId = resolveActiveProjectId(activeProjectId, projects, archivedProjects)
-    const board = [...projects, ...archivedProjects].find(p => p.id === projectId)
-    if (board) return <Redirect href={boardHref(orgHref, boardSegment(board))} />
+    if (target) return null
 
     return (
         <View className="flex-1 bg-background">
