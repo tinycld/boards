@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
+import { pressDocumentEnd } from './editor-helpers'
 
 /**
  * Type `text` at the very end of a collaborative editor inside `surface`.
@@ -15,7 +16,7 @@ export async function typeIntoCollab(page: Page, surface: Locator, text: string)
     const editor = surface.locator('.ProseMirror[data-collab-ready="true"][contenteditable="true"]')
     await expect(editor).toBeVisible()
     await editor.click()
-    await page.keyboard.press('ControlOrMeta+End')
+    await pressDocumentEnd(page)
     await page.keyboard.type(text)
 }
 

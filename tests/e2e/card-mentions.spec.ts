@@ -7,7 +7,7 @@ import {
     signInAsCollaborator,
     TEST_COLLABORATOR_EMAIL,
 } from '@tinycld/core/e2e-helpers'
-import { openEditor } from './editor-helpers'
+import { openEditor, pressDocumentEnd } from './editor-helpers'
 import { addCard, boardCard, createBoard, uniqueStamp } from './helpers'
 
 // @mentions, end to end through the UI.
@@ -220,7 +220,7 @@ test.describe('card mentions', () => {
         await createBoard(page, boardName)
         await addCard(page, 0, CARD_TITLE)
 
-        const { user: bob, close } = await createInvitedUser(page, 'cardmentpersist')
+        const { user: bob, close } = await createInvitedUser(page, 'mentpersist')
         try {
             await login(page)
             await navigateToPackage(page, 'boards')
@@ -255,7 +255,7 @@ test.describe('card mentions', () => {
                 if (!(await popover(page).isVisible())) {
                     const editor = await openDescription(page)
                     await editor.click()
-                    await page.keyboard.press('ControlOrMeta+End')
+                    await pressDocumentEnd(page)
                     await page.keyboard.type('@', { delay: 20 })
                 }
                 await expect(popover(page)).toBeVisible({ timeout: 2000 })
@@ -311,7 +311,7 @@ test.describe('card mentions', () => {
             user: viewer,
             inviteePage: viewerPage,
             close,
-        } = await createInvitedUser(page, 'cardmentview')
+        } = await createInvitedUser(page, 'mentview')
         try {
             await login(page)
             await navigateToPackage(page, 'boards')

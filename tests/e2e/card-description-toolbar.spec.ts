@@ -6,7 +6,7 @@ import {
     signInAsCollaborator,
     TEST_COLLABORATOR_EMAIL,
 } from '@tinycld/core/e2e-helpers'
-import { openEditor } from './editor-helpers'
+import { openEditor, pressDocumentEnd } from './editor-helpers'
 import {
     addCard,
     closeCardPeek,
@@ -73,7 +73,7 @@ async function typeDescription(page: Page, text: string) {
     // type once. The per-key delay paces ProseMirror's input rules, which run
     // per keystroke; it is not a settle.
     await expect(editor).toBeFocused()
-    await page.keyboard.press('ControlOrMeta+End')
+    await pressDocumentEnd(page)
     await editor.pressSequentially(text, { delay: 20 })
     await expect(editor).toContainText(text)
 }
@@ -109,7 +109,7 @@ test.describe('Boards — description formatting toolbar', () => {
         await typeDescription(page, 'Needs review')
 
         // Select the last word, then bold it from the toolbar.
-        await page.keyboard.press('ControlOrMeta+End')
+        await pressDocumentEnd(page)
         for (let i = 0; i < 'review'.length; i++) {
             await page.keyboard.press('Shift+ArrowLeft')
         }
