@@ -1,6 +1,8 @@
 package boards
 
 import (
+	"database/sql"
+	"errors"
 	"strconv"
 	"sync"
 	"time"
@@ -97,6 +99,12 @@ func logCardChanges(app core.App, card *core.Record, actor string) {
 	// without a reload has nothing to compare against, and `project` is
 	// required, so blank means unknown rather than "was empty".
 	if original.GetString("project") == "" {
+		return
+	}
+	// This hook runs after the commit. A board delete clears `parent` on a
+	// sub-task and then deletes it in the same transaction, so the card can
+	// be gone, and a history row needs its card.
+	if _, err := app.FindRecordById("boards_cards", card.Id); errors.Is(err, sql.ErrNoRows) {
 		return
 	}
 
