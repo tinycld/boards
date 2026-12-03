@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { login, navigateToPackage } from '@tinycld/core/e2e-helpers'
-import { openEditor } from './editor-helpers'
+import { openEditor, pressDocumentEnd } from './editor-helpers'
 import { addCard, closeCardPeek, createBoard, openBoard, openCard, uniqueStamp } from './helpers'
 
 // Card descriptions are stored as Markdown and edited in place: the editor IS
@@ -60,7 +60,7 @@ async function typeDescription(page: Page, text: string) {
     // type once. The per-key delay paces ProseMirror's input rules (`## ` →
     // heading), which run per keystroke; it is not a settle.
     await expect(editor).toBeFocused()
-    await page.keyboard.press('ControlOrMeta+End')
+    await pressDocumentEnd(page)
     await editor.pressSequentially(text, { delay: 20 })
     await expect(editor).toContainText(text.replace(/^#+ /, ''))
 }
