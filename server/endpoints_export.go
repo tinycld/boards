@@ -19,7 +19,7 @@ import (
 // what a spreadsheet, a report or a status meeting wants. JSON is the complete
 // board, including the children a CSV row cannot hold (checklist items,
 // comments, links), and is the format endpoints_import.go reads back. The split
-// is the CLI's own, at cli/card.go's writeCardResult: "JSON gets the whole card
+// is the CLI's own, at cli/list.go's writeCardResult: "JSON gets the whole card
 // with its children nested; table and CSV get the field list, which is what a
 // CSV consumer can actually parse."
 //
@@ -31,10 +31,11 @@ import (
 //
 //   - membership via loadReadableProject, which also keeps the 404-vs-403
 //     discipline the other boards endpoints use
-//   - the suspension check via requireEnabledAuth, NOT the package's own
-//     requireAuth, which tests only for the presence of an auth record
+//   - the suspension check via requireEnabledAuth
 //
-// Drop either and a token reads a board it has no membership on.
+// Drop the membership check and a token reads a board it has no membership on.
+// Drop requireEnabledAuth and a disabled account's unexpired token still reads
+// the boards it is a member of.
 //
 // The whole board goes out, deliberately unfiltered. The board filter is
 // session-only client state with no wire format (stores/boards-ui-store.ts keeps
@@ -143,10 +144,9 @@ func bindExportRoutes(e *core.ServeEvent) {
 	}).BindFunc(requireEnabledAuth)
 }
 
-// requireEnabledAuth rejects an anonymous caller and a suspended one.
+// requireEnabledAuth rejects an anonymous caller and a suspended one. Every
+// authenticated boards route binds it (register.go mounts them all).
 //
-// The package's own requireAuth (register.go) checks only for an auth record,
-// which is enough for the routes that go on to re-authorize against a board.
 // The suspension half is the part that is easy to miss: coreserver's guard
 // blocks token ISSUANCE, not use, so a token minted before an account was
 // disabled keeps working until it expires. For REST the collection rules close

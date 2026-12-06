@@ -16,8 +16,9 @@ import (
 	"tinycld.org/core/sharequota"
 )
 
-// ftsConfigFor is the cards FTS index/search config, driving both the
-// index-sync hooks and the search routes. The fts_boards virtual table is
+// ftsConfigFor is the cards FTS index/search config, driving the index-sync
+// hooks (fts.RegisterSync) and the federated search source in search.go;
+// boards mounts no search route of its own. The fts_boards virtual table is
 // created by pb-migrations/2090000101; this only reads and writes it.
 //
 // description is markdown source rather than HTML, so it is indexed verbatim.
@@ -52,7 +53,8 @@ func ftsConfigFor(app core.App) fts.Config {
 			// unicode61` splits OTTER-123 on the hyphen, so the full key would
 			// match every card on the OTTER board plus everything mentioning
 			// "123". Exact-key lookup belongs to the URL resolver
-			// (hooks/useCardRoute.ts), which is the right shape for it.
+			// (hooks/useBoardRoute.ts, with lib/card-key.ts and
+			// lib/board-route.ts), which is the right shape for it.
 			{Name: "number", Type: "number"},
 		},
 		// Someone typing `/` wants active work, not history.
@@ -96,7 +98,7 @@ func registerFormReaders() {
 //
 // Boards is deliberately rule-first: authorization decisions live in the
 // access rules the migrations ship (see
-// pb-migrations/1980000000_create_cards_collections.js), not in Go hooks,
+// pb-migrations/1980000000_create_boards_collections.js), not in Go hooks,
 // because the rules are the ENTIRE authorization for every path that does not
 // run through a hook — the REST API a client drives directly, and any future
 // caller we do not control. A Go guard can only add to them, never stand in for
@@ -112,11 +114,15 @@ func registerFormReaders() {
 // unconditionally". So this file DOES run on a hosted tenant. The rule-first
 // design stands on its own merits above; the old rationale was simply wrong.
 //
-// What lives here is only what a rule genuinely cannot express: the board-face
-// counters (a rule cannot aggregate), the last-owner guard (a rule sees one row
-// and cannot count the remaining owners), presence-room authorization (a
-// WebSocket upgrade never passes through the collection rules) and, in M6a,
-// share-link token minting (32 bytes of entropy must come from the server).
+// What lives here is what a rule genuinely cannot express: hooks that own
+// server-side columns (card numbers, counters and rollups — a rule cannot
+// aggregate), guards that must see more than one row (the last-owner guard,
+// sub-task cycles, sprint invariants), the realtime board room and its document
+// flush (a WebSocket upgrade never passes through the collection rules), the
+// bespoke HTTP routes (cross-board move, sprint start/complete, import/export,
+// share-link minting — 32 bytes of entropy must come from the server), the
+// automation handlers, the GitHub webhook and PR rollup, the background sweeps,
+// and offboarding.
 func Register(app *pocketbase.PocketBase) {
 	registerShared(app)
 	// Boards binds no listener and mounts no protocol server, so this single
@@ -247,17 +253,19 @@ func registerShared(app *pocketbase.PocketBase) {
 	registerShareLinkEndpoints(app, rt)
 }
 
-// registerShareLinkEndpoints mounts boards' first HTTP routes (M6a).
+// registerShareLinkEndpoints mounts every boards HTTP route (share links, the
+// cross-board card move, sprint start/complete, export and import) and starts
+// the background sweeps (due notices, auto-archive, sprints).
 //
-// Owner-facing management only. There is deliberately no public read endpoint:
-// a share-link visitor reads the board through the ORDINARY collection REST and
-// realtime, because pb-migrations/1980000003 lets their token satisfy the
-// list/view rules. That is the whole point of the rules-based design — no
-// snapshot endpoint to keep in step with the board UI, and no second read path
-// to audit.
+// There is deliberately no public share-link READ endpoint: a share-link
+// visitor reads the board through the ORDINARY collection REST and realtime,
+// because pb-migrations/1980000003 lets their token satisfy the list/view
+// rules. That is the whole point of the rules-based design — no snapshot
+// endpoint to keep in step with the board UI, and no second read path to audit.
 //
-// Every route requires auth. A public route here would be one that omits
-// requireAuth; there is no exemptPaths list to add to.
+// Every route requires an enabled account except the three marked PUBLIC in
+// bindShareLinkRoutes (link metadata and the OTP exchange). A public route is
+// one that omits requireEnabledAuth; there is no exemptPaths list to add to.
 func registerShareLinkEndpoints(app *pocketbase.PocketBase, rt *boardRealtime) {
 	app.OnServe().BindFunc(func(e *core.ServeEvent) error {
 		bindShareLinkRoutes(e)
@@ -290,21 +298,21 @@ func registerShareLinkEndpoints(app *pocketbase.PocketBase, rt *boardRealtime) {
 func bindShareLinkRoutes(e *core.ServeEvent) {
 	e.Router.POST("/api/boards/share-link", func(re *core.RequestEvent) error {
 		return handleCreateShareLink(e.App, re)
-	}).BindFunc(requireAuth)
+	}).BindFunc(requireEnabledAuth)
 
 	e.Router.GET("/api/boards/share-links", func(re *core.RequestEvent) error {
 		return handleListShareLinks(e.App, re)
-	}).BindFunc(requireAuth)
+	}).BindFunc(requireEnabledAuth)
 
 	e.Router.PATCH("/api/boards/share-link/{id}", func(re *core.RequestEvent) error {
 		return handleUpdateShareLink(e.App, re)
-	}).BindFunc(requireAuth)
+	}).BindFunc(requireEnabledAuth)
 
 	e.Router.DELETE("/api/boards/share-link/{id}", func(re *core.RequestEvent) error {
 		return handleRevokeShareLink(e.App, re)
-	}).BindFunc(requireAuth)
+	}).BindFunc(requireEnabledAuth)
 
-	// PUBLIC — no requireAuth, deliberately. These are how someone with no
+	// PUBLIC — no requireEnabledAuth, deliberately. These are how someone with no
 	// account gets one: a commentor/editor link holder proves an email address
 	// and is minted a membership. A public route here is simply one that omits
 	// the middleware; there is no exemptPaths list to add to.
@@ -319,11 +327,4 @@ func bindShareLinkRoutes(e *core.ServeEvent) {
 	e.Router.POST("/api/boards/share-link/{token}/otp-verify", func(re *core.RequestEvent) error {
 		return handleShareOTPVerify(e.App, re)
 	})
-}
-
-func requireAuth(re *core.RequestEvent) error {
-	if re.Auth == nil {
-		return re.UnauthorizedError("Authentication required", nil)
-	}
-	return re.Next()
 }

@@ -287,8 +287,8 @@ func TestExportEndpoint_AnonymousUnauthorized(t *testing.T) {
 	}.run(t, env)
 }
 
-// The reason requireEnabledAuth exists rather than the package's own
-// requireAuth. A raw route runs no collection rules, so the
+// The reason the route binds requireEnabledAuth. A raw route runs no
+// collection rules, so the
 // `@request.auth.disabled != true` clause every boards rule carries does not
 // apply here — and a token minted before the account was disabled keeps working
 // until it expires.

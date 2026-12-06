@@ -186,7 +186,7 @@ func isProjectWriter(app core.App, projectID, userID string) bool {
 func bindCardRoutes(e *core.ServeEvent, rt *boardRealtime) {
 	e.Router.POST("/api/boards/cards/{id}/move", func(re *core.RequestEvent) error {
 		return handleMoveCard(e.App, rt, re)
-	}).BindFunc(requireAuth)
+	}).BindFunc(requireEnabledAuth)
 }
 
 func handleMoveCard(app core.App, rt *boardRealtime, re *core.RequestEvent) error {

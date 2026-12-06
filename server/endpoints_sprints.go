@@ -52,10 +52,10 @@ type completeSprintResponse struct {
 func bindSprintRoutes(e *core.ServeEvent) {
 	e.Router.POST("/api/boards/sprints/{id}/start", func(re *core.RequestEvent) error {
 		return handleStartSprint(e.App, re)
-	}).BindFunc(requireAuth)
+	}).BindFunc(requireEnabledAuth)
 	e.Router.POST("/api/boards/sprints/{id}/complete", func(re *core.RequestEvent) error {
 		return handleCompleteSprint(e.App, re)
-	}).BindFunc(requireAuth)
+	}).BindFunc(requireEnabledAuth)
 }
 
 // loadWritableSprint answers the authorization every sprint endpoint makes:

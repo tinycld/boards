@@ -65,7 +65,7 @@ type shareLinkResponse struct {
 	IsActive  bool   `json:"is_active"`
 	Created   string `json:"created"`
 	// Both are OWNER-facing only. This struct is returned by mint, list,
-	// update and revoke, every one of which is behind requireAuth +
+	// update and revoke, every one of which is behind requireEnabledAuth +
 	// isProjectOwner. The public metadata endpoint builds its own body and
 	// deliberately omits EmbedDomains — see handleShareLinkMetadata.
 	EmbedDomains string `json:"embed_domains"`
