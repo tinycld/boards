@@ -311,7 +311,7 @@ pnpm exec tinycld-pkg test:e2e    # playwright e2e specs (full preset only — p
 ```
 
 This repo ships no `biome.json` — it inherits the ecosystem-wide rules through
-the workspace-root config (which extends the app shell's canonical `biome.json`),
+the workspace-root config (a generated copy of the app shell's canonical `biome.json`),
 so `biome check .` from inside this member, single-file checks, and the editor's
 biome LSP all resolve the right rules. Add a `biome.json` here only if this
 package genuinely needs to override a rule:
@@ -320,7 +320,7 @@ package genuinely needs to override a rule:
 {
     "$schema": "https://biomejs.dev/schemas/2.5.1/schema.json",
     "root": false,
-    "extends": ["../tinycld/biome.json"],
+    "extends": "//",
     "linter": { "rules": { /* your overrides */ } }
 }
 ```
