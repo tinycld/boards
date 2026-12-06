@@ -20,8 +20,8 @@ var searchLog = logging.ForPackage("boards")
 // toRow. Doing it server-side means the palette and the CLI render the same row
 // from the same code rather than from two copies that drift.
 //
-// It reuses ftsConfigFor — the same value driving the index-sync hooks and
-// /api/boards/search — so the search surface cannot diverge from the index.
+// It reuses ftsConfigFor — the same value driving the index-sync hooks — so
+// the search surface cannot diverge from the index.
 func searchSource() search.Source {
 	return search.Source{
 		Slug:  "boards",

@@ -17,7 +17,7 @@ import (
 func newCardCmd(c *client.Client) *cobra.Command {
 	card := &cobra.Command{
 		Use:     "card",
-		Short:   "Cards: view, add, edit, move, copy, archive, remove",
+		Short:   "Cards: view, add, edit, move, copy, archive, remove, link, unlink, link-pr, unlink-pr, react, unreact",
 		Aliases: []string{"cards"},
 	}
 	card.AddCommand(

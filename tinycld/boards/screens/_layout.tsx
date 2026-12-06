@@ -3,8 +3,8 @@ import { Stack } from 'expo-router'
 import { useMembershipSync } from '../hooks/useMembershipSync'
 
 /**
- * The boards section: everything under /a/boards — the board list, a board,
- * a card, My cards.
+ * The boards section: everything under /a/boards — the landing redirect, a
+ * board, a card, My cards.
  *
  * Watches this user's board memberships while the section is open
  * (useMembershipSync): a membership granted mid-session arrives with its board,

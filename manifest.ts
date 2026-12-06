@@ -22,7 +22,8 @@ const manifest = {
     notifications: { events: 'notify-events' },
     tests: { directory: 'tests' },
     // Boards is searchable through core's federated /api/search, which reads the
-    // Go source registered in server/search.go — there is no per-package search
+    // Go source defined in server/search.go (registered from server/register.go
+    // via search.RegisterSources) — there is no per-package search
     // route to name here. `adapter` supplies the client-side selection handler
     // the palette calls when a cards row is chosen.
     search: { adapter: 'search-adapter' },
@@ -58,12 +59,13 @@ const manifest = {
     // Boards is rule-first: every authorization decision lives in the access
     // rules the migrations ship, because those rules are the whole story for
     // any caller that does not pass through a hook — a Go guard adds to them
-    // and never substitutes for them. (An older comment here justified this
-    // with "a hosted tenant runs no feature Go"; that is not true — see
-    // server/register.go.) This module exists for the things a rule genuinely
-    // cannot do: prove those rules against the real engine
-    // (server/*_rls_test.go), maintain the board-face counters, authorize the
-    // presence room, and mint share-link tokens (M6a).
+    // and never substitutes for them. This module exists for the things a rule
+    // genuinely cannot do: prove those rules against the real engine
+    // (server/*_rls_test.go), own server-side columns (card numbers, counters,
+    // rollups), run the realtime board room, serve the bespoke HTTP routes
+    // (card move, sprints, import/export, share links), run the automation
+    // handlers, GitHub webhook and background sweeps, and offboard a leaver.
+    // server/register.go lists them all.
     server: { package: 'server', module: 'tinycld.org/packages/boards' },
     // `tinycld boards ...` commands, compiled into the per-org CLI binary by
     // gen-cli.ts. Cobra is the source of truth for the command list and --help.

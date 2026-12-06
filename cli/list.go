@@ -15,7 +15,7 @@ import (
 func newColumnCmd(c *client.Client) *cobra.Command {
 	l := &cobra.Command{
 		Use:     "column",
-		Short:   "Columns (lists): show, add, rename, move, limit, remove",
+		Short:   "Columns (lists): show, add, rename, move, category, done, wip, remove",
 		Aliases: []string{"columns"},
 	}
 	l.AddCommand(
