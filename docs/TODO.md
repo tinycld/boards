@@ -11,6 +11,9 @@ The ranking is by (1) how many of the three treat a feature as core,
 infrastructure it can reuse. Ties go to the cheaper item.
 
 Status as of 2026-09-05. Everything through Tier 2 is now on `main`.
+Updated 2026-12-05: custom fields (26) shipped as card types and moved up to
+Tier 2's Shipped list; the description cap is now Jira's 32767
+(`descriptionRuneLimit`).
 
 Tier 1 shipped on `feat/tier1-parity`. Tier 2's four chosen items — 8, 10, 12,
 13 — and their rule/notification follow-ups shipped as five stacked branches
@@ -422,6 +425,14 @@ Both older specs are untouched since the rename, so the note stands as written.
     `server/github_links_test.go`. The manual link/unlink path IS covered
     end-to-end in `tests/e2e/pr-links.spec.ts`.
 
+26. **Custom fields** (moved up from Tier 3) — landed as card types on core's
+    form builder (2026-10-15, `help/card-types.md`). A card type is a form:
+    an admin adds it in Settings → Forms → Boards → Card, with custom fields
+    (text, number, date, select, people, checklist, files, rich text), pages
+    and rules such as "when Severity is High, require Steps". Change type on
+    a card swaps its form; values of fields the new type lacks stay stored
+    and come back on a change back. Custom field values are searchable.
+
 ### Open
 
 17. **Card covers.** First image attachment as the cover, via core's
@@ -449,8 +460,6 @@ Both older specs are untouched since the rename, so the note stands as written.
     SSRF guards (lift them from `calendar/server/subscription.go`).
 25. **Create a card from an email.** The unbuilt M4 milestone; blocked on mail
     growing a thread-action extension point.
-26. **Custom fields.** Priority and estimates cover the two everyone adds;
-    defer until real demand.
 27. **Triage inbox and snooze.** Approximated by a backlog category plus a
     snoozed-until date.
 28. **Roadmaps / initiatives.** On top of epics and date ranges.
@@ -461,8 +470,6 @@ Both older specs are untouched since the rename, so the note stands as written.
 
 ## Smaller limits worth fixing nearby
 
-- Description cap is 5000 characters (`descriptionRuneLimit`); Trello allows
-  16k, Jira 32k, Linear far more.
 - Editing an existing comment to add a mention does not notify.
 - No responsive pass: fixed `COLUMN_WIDTH` / `PEEK_WIDTH`. The list, timeline
   and backlog views read `useBreakpoint`; the canvas and peek do not.
