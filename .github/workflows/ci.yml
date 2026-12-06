@@ -132,12 +132,14 @@ jobs:
       - name: Typecheck + unit
         working-directory: ws/${{ env.PACKAGE }}
         run: pnpm exec tinycld-pkg check
-      # boards/server holds almost no product logic — it is the RLS suite that
-      # proves the migration's access rules against PocketBase's REAL rule
-      # engine, plus the board-face counters and the presence-room authorize.
-      # Those rules are the whole authorization for every caller that does not
-      # pass through a Go hook, and nothing else verifies them.
-      # `tinycld-pkg check` has no Go runner, so they run here.
+      # boards/server holds the RLS suite that proves the migrations' access
+      # rules against PocketBase's REAL rule engine — the whole authorization
+      # for every caller that does not pass through a Go hook, which nothing
+      # else verifies — plus the tests for the package's server logic: the
+      # bespoke routes, hooks, rollups, automation handlers, GitHub webhook,
+      # realtime room, sweeps and offboarding. `tinycld-pkg check` has no Go
+      # runner, so they run here. The CLI module (cli/) has its own go.mod and
+      # its own step below.
       #
       # go mod download is not optional: in workspace mode the transitive
       # /go.mod hashes live in go.work.sum, not go.sum, and `go test` fails with
@@ -148,26 +150,29 @@ jobs:
         run: |
           go mod download
           go build ./...
-      # -timeout, explicitly, because Go's 10-minute DEFAULT is now the
-      # binding constraint rather than any test being slow: this suite is 432
-      # tests that each build a TestApp and replay every migration (~1s of
-      # fixed setup apiece), and it measured 9m40s on main — 20 seconds inside
-      # the default — before the epics migration made it 19 migrations.
-      #
-      # This is a BUDGET matched to the suite's real size, not a workaround for
-      # a hang. The distinction matters and was checked: the timeout panic
-      # caught a test at (0s), freshly started, and the suite passes locally.
-      #
-      # The actual fix is to stop paying that setup 432 times. Two routes were
-      # tried and rejected for now: a larger runner (the org has none — the job
-      # sat unclaimed waiting for ubuntu-latest-4-cores) and t.Parallel() (the
-      # PocketBase test harness is not parallel-safe; the tests panic with an
-      # index-out-of-range immediately). What is left is sharing one migrated
-      # database across tests, which belongs in core's rlstest and in its own
-      # change rather than in a feature PR.
+      # -timeout, explicitly: the 25-minute budget dates from when each test
+      # built a TestApp and replayed every migration (~1s of fixed setup
+      # apiece), which put the suite (then 432 tests, 19 migrations) at 9m40s,
+      # just inside Go's 10-minute default. The suite now has about 770 tests
+      # and 32 migrations, but each test copies a migrated template database
+      # (core's rlstest.Fixture) instead of replaying, so it runs far inside
+      # the budget.
       - name: Go test (access rules)
         working-directory: ws/${{ env.PACKAGE }}/server
         run: go test -timeout 25m ./...
+      # cli/ is a Go module of its own (tinycld.org/packages/boards/cli), and
+      # tinycld-pkg runs no Go. The install above writes cli/go.work, which
+      # resolves tinycld.org/cli against the assembled app shell. go mod
+      # download fills go.work.sum, which workspace-mode builds need. cli/ has
+      # no replace to ../server, so the full module graph resolves through
+      # that go.work.
+      - name: Go CLI
+        working-directory: ws/${{ env.PACKAGE }}/cli
+        run: |
+          go mod download
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test ./...
 
   e2e:
     name: E2E (shard ${{ matrix.shard }}/4)
@@ -190,8 +195,9 @@ jobs:
       # Playwright exits 0 when testDir contains no specs, so without this gate
       # the job would assemble a workspace, build a bundle and boot a server for
       # several minutes, then report green having run nothing — a check that
-      # cannot fail, which reads as coverage on the PR page. boards has no
-      # tests/e2e yet (it arrives with M7); skip honestly until it does.
+      # cannot fail, which reads as coverage on the PR page. boards ships specs
+      # in tests/e2e, so the gate passes and E2E runs; it stays as a guard in
+      # case the specs ever move or go away.
       - name: Check for e2e specs
         id: specs
         run: |
