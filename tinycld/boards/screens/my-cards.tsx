@@ -4,6 +4,7 @@ import { DocumentTitle } from '@tinycld/core/components/DocumentTitle'
 import { EmptyState } from '@tinycld/core/components/EmptyState'
 import { HelpIcon } from '@tinycld/core/components/help/HelpIcon'
 import { ScreenHeader } from '@tinycld/core/components/ScreenHeader'
+import { pressedA11y } from '@tinycld/core/lib/a11y-state'
 import { useAuth } from '@tinycld/core/lib/auth'
 import { useOrgHref } from '@tinycld/core/lib/org-routes'
 import { useStore } from '@tinycld/core/lib/pocketbase'
@@ -282,7 +283,7 @@ function Segments({
                 <Pressable
                     key={item}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: mode === item }}
+                    {...pressedA11y(mode === item)}
                     accessibilityLabel={MY_CARDS_MODE_LABELS[item]}
                     testID={`boards-my-boards-mode-${item}`}
                     onPress={() => onChange(item)}
@@ -333,7 +334,7 @@ function ClosedToggle({ isShowing, onToggle }: { isShowing: boolean; onToggle: (
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityState={{ selected: isShowing }}
+            {...pressedA11y(isShowing)}
             accessibilityLabel={isShowing ? 'Hide closed cards' : 'Show closed cards'}
             testID="boards-my-boards-closed"
             onPress={onToggle}

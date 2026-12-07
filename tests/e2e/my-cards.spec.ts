@@ -115,6 +115,13 @@ test.describe('Boards — My cards', () => {
         await expect(rows.filter({ hasText: MINE })).toHaveCount(0)
     })
 
+    // The dialog is mounted once by the boards layout, so it opens on every
+    // boards screen, My cards included, and creating a board opens it.
+    test('+ New board works from My cards', async ({ page }) => {
+        await openMyCards(page)
+        await createBoard(page, `mycards-new-${uniqueStamp()}`)
+    })
+
     test('a row opens the card page', async ({ page }) => {
         const name = await freshBoard(page)
         await addCard(page, 0, MINE)

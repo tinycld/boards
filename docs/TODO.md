@@ -395,7 +395,7 @@ Both older specs are untouched since the rename, so the note stands as written.
     an ordinary re-file wrote no `epic` history row, and neither the move
     dialog nor the CLI sent `epic` to the move endpoint.
 
-24. **Git integration** — landed on `feat/github-integration`, hosted in
+24. **Git integration** — landed on `feat/github-integration`, living in
     `boards` itself (the entry's original "host in `org-github`" instruction
     was wrong — that is the GitHub org profile repo, not a package). The
     webhook writes a `boards_pr_links` row and a server-owned rollup
@@ -600,18 +600,15 @@ month paging. Core's version clamps to the target month's last day.
 `toDateString`/`fromDateString` likewise avoid the `toISOString()` UTC round
 trip that shifts a date a day west of Greenwich.
 
-**Correction, established while finishing M3: a hosted multi-org tenant DOES
-run feature Go.** Roughly a dozen comments in this package (and four passages
-below) justified the rule-first design with "a hosted tenant runs no feature Go
-at all". That is false. `tinycld/server/main.go` hands the SAME generated
-`registerPackageExtensions` to the tenant path and the single-org path — its own
-comment reads *"The SAME generated registrar serves both modes … the artifact is
-the gate"* — and `multi-org/README.md` says the tenant binary "registers its
-linked feature Go unconditionally". The rule-first design is still right, for a
-better reason: the rules are the whole authorization for every caller that does
-not pass through a hook, including the REST API a client drives directly, so a
-Go guard can only ADD to them. The comments have been corrected in place; the
-rules and their tests were not touched.
+**Correction, established while finishing M3: every deployment runs feature
+Go.** Earlier comments in this package justified the rule-first design with a
+claim that some deployments run no feature Go. That is false: the generated
+`registerPackageExtensions` registers this package's Go unconditionally. The
+rule-first design is still right, for a better reason: the rules are the whole
+authorization for every caller that does not pass through a hook, including the
+REST API a client drives directly, so a Go guard can only ADD to them. The
+comments have been corrected in place; the rules and their tests were not
+touched.
 
 Ecosystem facts these tasks rely on:
 
@@ -750,8 +747,8 @@ rules section, `drive/tinycld/drive/components/ShareDialog.tsx`), mail's
       against the row's STORED relation and never sees the incoming body, so
       a PATCH can move a row onto a project the caller has no access to —
       `calendar/pb-migrations/1830000008_pin_member_update_to_stored_calendar.js`.
-      The pin belongs in the rule, not a Go hook: a hosted tenant runs no
-      feature Go, so the rule is the entire authorization.
+      The pin belongs in the rule, not a Go hook: the rule is the entire
+      authorization for every caller that does not pass through a hook.
     - project update/delete + member management: role ?= "owner"
     - comments: author pinned to `@request.auth.id` on create (see core's
       `1920000000_pin_createrule_user.js` precedent), author-or-owner delete;
@@ -772,7 +769,7 @@ rules section, `drive/tinycld/drive/components/ShareDialog.tsx`), mail's
       with `notGuest` because `drive_items` had no parent to check against;
       every cards content row names a `project`, so the create rule requires
       an existing editor/owner membership on it. That parent check IS the
-      backstop, and it lives in the rule (a hosted tenant runs no feature Go).
+      backstop, and it lives in the rule, which every caller passes.
     - `notGuest` is KEPT on `boards_projects` create — a share-link visitor
       must never mint a board — and on the bootstrapFirstOwner branch.
     - the member roster (`boards_project_members` list/view) is
@@ -814,9 +811,9 @@ in it too.
       success would carry `role: "owner"` onto the target board.
 - [x] `bootstrapFirstOwner`: `bootstrap_rls_test.go`. Cards closes the gap
       `calendar/server/bootstrap_probe_test.go` documents — calendar needs a
-      privileged Go hook to write a first membership, so a hosted tenant (which
-      runs no feature Go) ends up with a calendar owned by nobody. Boards puts
-      the bootstrap in the RULE, so a tenant gets it too.
+      privileged Go hook to write a first membership, so a caller the hook
+      does not see ends up with a calendar owned by nobody. Boards puts the
+      bootstrap in the RULE, so every caller gets it.
 - [x] **Clause correlation** — confirmed behaviourally, not just from a fork
       source reading. `clause_correlation_rls_test.go` builds the only fixture
       that can catch it: project P with user X as `viewer` AND user Y as
@@ -942,8 +939,8 @@ where there's a form, `captureException` context strings like
       the only way to do something.
       **Card handling is already decided by the schema: deleting a
       list DELETES ITS CARDS.** `boards_cards.list` ships `cascadeDelete: true`
-      (create migration ~L433), so PocketBase does it server-side in both the
-      dev shell and a hosted tenant — no hook, no migration, and no way to
+      (create migration ~L433), so PocketBase does it server-side in every
+      deployment — no hook, no migration, and no way to
       delete a list without its cards short of moving them first.
       **The UI therefore MUST warn.** The confirm dialog names the count —
       "Delete 'Doing' and its 7 cards? This can't be undone." — and an empty
@@ -1539,8 +1536,9 @@ precedent for everything except the Modal shell.
       leave, and `server/member_owner_guard.go` refuses them on
       `OnRecordUpdate/DeleteRequest` (superuser bypass; message written for
       the dialog's error banner, where it surfaces verbatim). 5 Go tests.
-      On a hosted tenant (no feature Go) the dialog guard is the only line —
-      both files say so, so neither gets "simplified" away.
+      For a client that ignores the UI the Go guard is the only line, and the
+      dialog is the only explanation — both files say so, so neither gets
+      "simplified" away.
 - [x] Added beyond the filed scope: **Leave board** — the member `del` rule
       deliberately admits self-removal (`ownMemberRow ||`), and a rule-
       supported capability with no affordance is dead. Confirmed via
@@ -1664,26 +1662,18 @@ precedent for everything except the Modal shell.
       `editorHtml.ts` committed. A page edit without a rebuild gives the most
       confusing failure there is — correct-looking source, stale device
       behaviour.
-    - [ ] **No notification settings UI exists anywhere in the app**, so a user
-      cannot mute mentions (or anything else) from the interface. This is a
-      CORE gap, not a cards one, and it predates mentions:
-      `@tinycld/core/lib/use-notification-preferences.ts` has always existed
-      and NOTHING renders it — there is no notifications screen under
-      `core/components/settings/`.
-      The server half works end to end: `NotifyUser` calls
-      `isNotificationMuted`, which reads a flat `{type: boolean}` map from the
-      `user_preferences` row (`app='notifications'`, `key='preferences'`), and
-      that path is now covered by tests on both the comment and description
-      mention routes. So a preference written directly to that record IS
-      honoured — there is just no screen to write it from.
+    - [x] **Notification settings UI.** Settings → Notifications
+      (`core/components/settings/NotificationsSection.tsx`) shows a switch for
+      each type a package declares in its manifest's `notificationTypes`;
+      boards declares all seven of its types there. The server half is
+      unchanged: `NotifyUser` calls `isNotificationMuted`, which reads the
+      flat `{type: boolean}` map from the `user_preferences` row
+      (`app='notifications'`, `key='preferences'`), covered by tests on both
+      the comment and description mention routes.
       Mention types are `comment_mention` (text/calc, shared) and
       `boards_mention` (cards; covers BOTH its comment and description
       mentions — `mentionTypeFor` in core's notify hook derives this, and a
       test pins the two halves together).
-      Whoever builds the screen should own every existing type, not only
-      mentions: calendar_reminder, calendar_invite,
-      calendar_subscription_error, mail_new_message, drive_file_shared,
-      org_invite, system_error.
     - [ ] **Follow-up in `text/`: migrate it onto core's promoted overlay** and
       delete `text/tinycld/text/lib/anchored-overlay/`. The trio now exists
       TWICE — core's copy (used by cards) and text's original — which is the
@@ -2358,7 +2348,7 @@ project-delete WAL cascade. The generic Yjs machinery was promoted from
       Built so **text could adopt the host** (same message bus, same
       `EditorResult` contract), but text was deliberately not migrated: its
       editor is shipped and carries ~60 commands plus the suggestions and
-      authorship stacks. One native hosting path eventually, not immediately.
+      authorship stacks. One native editor path eventually, not immediately.
 
 - [x] **Collaborator carets — shipped on web and native.** Fixed entirely in
       core; cards needed no source change beyond the new e2e.

@@ -29,9 +29,13 @@ export async function openCardForms(page: Page) {
     await expect(newForm).toBeVisible()
 }
 
-/** Answers a PromptDialog: its input is labelled by the dialog title. */
+/**
+ * Answers a PromptDialog: its input is labelled by the dialog title. The
+ * dialog itself carries the same label, so match the textbox role, not any
+ * labelled element.
+ */
 export async function answerPrompt(page: Page, title: string, value: string) {
-    const input = page.getByLabel(title, { exact: true })
+    const input = page.getByRole('textbox', { name: title, exact: true })
     await expect(input).toBeVisible()
     await input.fill(value)
     await input.press('Enter')

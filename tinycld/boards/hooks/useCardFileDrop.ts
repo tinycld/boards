@@ -13,7 +13,8 @@ import { uploadCardFiles } from './useAttachmentMutations'
  * is closed, so without the toast a failed drop would vanish silently.
  *
  * `acceptsFiles` is the board's gate (useFaceAttachmentsGate): a card whose
- * type hides Attachments takes no drop.
+ * type hides Attachments takes no drop, and a toast says why, so the files
+ * are not ignored without a word.
  */
 export function useCardFileDrop(
     cardId: string,
@@ -26,11 +27,27 @@ export function useCardFileDrop(
     const { isDragging, dropRef } = useFileDrop({
         isEnabled: canEdit && userId !== '',
         onFiles: files => {
-            if (!acceptsFiles(cardId)) return
-            void attachDroppedFiles(cardId, projectId, userId, files)
+            if (acceptsFiles(cardId)) void attachDroppedFiles(cardId, projectId, userId, files)
+            else refuseDroppedFiles(cardId, files)
         },
     })
     return { isDropTarget: isDragging, dropRef }
+}
+
+/**
+ * Tells the user that files dropped on a card whose type hides Attachments
+ * were not attached. Shared by the card face and the open card.
+ */
+export function refuseDroppedFiles(cardId: string, files: File[]) {
+    for (const file of files) {
+        notify.emit({
+            event: 'boards.attachment_refused',
+            title: 'File not attached',
+            body: `This card's type has no attachments, so ${file.name} was not attached`,
+            durationMs: 6000,
+            data: { card: cardId, name: file.name },
+        })
+    }
 }
 
 async function attachDroppedFiles(

@@ -1,3 +1,4 @@
+import { choiceA11y } from '@tinycld/core/lib/a11y-state'
 import { notify } from '@tinycld/core/lib/notify'
 import { useThemeColor } from '@tinycld/core/lib/use-app-theme'
 import { Dialog } from '@tinycld/core/ui/dialog'
@@ -179,8 +180,7 @@ function ChoiceRow({
     if (!isVisible) return null
     return (
         <Pressable
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected }}
+            {...choiceA11y('radio', isSelected)}
             accessibilityLabel={label}
             testID={testID}
             onPress={onPress}

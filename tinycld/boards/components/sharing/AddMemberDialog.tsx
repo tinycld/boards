@@ -1,4 +1,5 @@
 import { Avatar } from '@tinycld/core/components/Avatar'
+import { pressedA11y } from '@tinycld/core/lib/a11y-state'
 import { useThemeColor } from '@tinycld/core/lib/use-app-theme'
 import { ButtonText, ServerActionButton } from '@tinycld/core/ui/button'
 import { Dialog } from '@tinycld/core/ui/dialog'
@@ -144,7 +145,7 @@ function RolePicker({
                 <Pressable
                     key={option.value}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: role === option.value }}
+                    {...pressedA11y(role === option.value)}
                     accessibilityLabel={`${option.label} — ${option.description}`}
                     onPress={() => onChange(option.value)}
                     className={

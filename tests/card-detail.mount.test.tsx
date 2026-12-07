@@ -594,11 +594,11 @@ describe('CardDetail', () => {
         expect(q(container, 'boards-comment-composer')).toBeTruthy()
     })
 
-    test('dropping a file is enabled only while the type shows Attachments', async () => {
-        h.role = { canEdit: true, canComment: true, isOwner: false }
-        const hidden = mountDetail(view('c6', 'Six', 6))
+    test('the drop zone takes a drop only from an editor, also when the type hides Attachments', async () => {
+        h.role = { canEdit: false, canComment: true, isOwner: false }
+        const reader = mountDetail(view('c3', 'Three', 3))
         const zone = await waitFor(() => {
-            const el = hidden.container.querySelector('[data-testid="card-drop-zone"]')
+            const el = reader.container.querySelector('[data-testid="card-drop-zone"]')
             expect(el).toBeTruthy()
             return el as HTMLElement
         })
@@ -608,9 +608,12 @@ describe('CardDetail', () => {
         expect(zone.getAttribute('aria-disabled')).toBeNull()
         cleanup()
 
-        const shown = mountDetail(view('c3', 'Three', 3))
+        // A type that hides Attachments still takes the drop, so it can refuse
+        // the file with a message (e2e: card-types.spec.ts).
+        h.role = { canEdit: true, canComment: true, isOwner: false }
+        const hidden = mountDetail(view('c6', 'Six', 6))
         const open = await waitFor(() => {
-            const el = shown.container.querySelector('[data-testid="card-drop-zone"]')
+            const el = hidden.container.querySelector('[data-testid="card-drop-zone"]')
             expect(el).toBeTruthy()
             return el as HTMLElement
         })

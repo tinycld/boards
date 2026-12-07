@@ -1,4 +1,5 @@
 import type { ToolbarItem } from '@tinycld/core/components/ResponsiveToolbar'
+import { pressedA11y } from '@tinycld/core/lib/a11y-state'
 import { useThemeColor } from '@tinycld/core/lib/use-app-theme'
 import type { LucideIcon } from 'lucide-react-native'
 import { Bell, BellOff } from 'lucide-react-native'
@@ -62,7 +63,7 @@ function WatchButton({
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={label}
-            accessibilityState={{ selected: isWatching }}
+            {...pressedA11y(isWatching)}
             testID="boards-watch-button"
             onPress={onPress}
             disabled={isPending}

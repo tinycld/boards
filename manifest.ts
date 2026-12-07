@@ -20,6 +20,18 @@ const manifest = {
     accountSettings: [{ slug: 'github', label: 'GitHub', component: 'settings/github' }],
     help: { directory: 'help' },
     notifications: { events: 'notify-events' },
+    // The server notifications this package sends (the Type each notify call
+    // in server/ passes). Settings → Notifications shows a switch for each, and
+    // the server skips a type the user turned off.
+    notificationTypes: [
+        { type: 'boards_mention', label: 'Mentions on a card' },
+        { type: 'boards_assigned', label: 'Cards assigned to you' },
+        { type: 'boards_reply', label: 'Replies to your comments' },
+        { type: 'boards_reaction', label: 'Reactions to your comments' },
+        { type: 'boards_watched', label: 'Changes to cards you watch' },
+        { type: 'boards_due', label: 'Due-date reminders' },
+        { type: 'boards_sprint', label: 'Sprint starts and completes' },
+    ],
     tests: { directory: 'tests' },
     // Boards is searchable through core's federated /api/search, which reads the
     // Go source defined in server/search.go (registered from server/register.go

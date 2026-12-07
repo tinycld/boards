@@ -1,3 +1,4 @@
+import { selectedA11y } from '@tinycld/core/lib/a11y-state'
 import { handleMutationErrorsWithForm } from '@tinycld/core/lib/errors'
 import { useOrgHref } from '@tinycld/core/lib/org-routes'
 import { useStore } from '@tinycld/core/lib/pocketbase'
@@ -153,7 +154,7 @@ function ModeTabs({ mode, onChange }: { mode: BoardMode; onChange: (mode: BoardM
                 <Pressable
                     key={value}
                     accessibilityRole="tab"
-                    accessibilityState={{ selected: mode === value }}
+                    {...selectedA11y(mode === value)}
                     testID={`boards-new-board-${value}`}
                     onPress={() => onChange(value)}
                     className={`px-2.5 py-1 rounded-md ${mode === value ? 'bg-foreground/10' : ''}`}

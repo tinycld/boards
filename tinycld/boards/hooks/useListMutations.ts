@@ -76,8 +76,8 @@ export function useUpdateList() {
  * Delete a column.
  *
  * THIS DELETES THE COLUMN'S CARDS. `boards_cards.list` ships
- * `cascadeDelete: true`, so PocketBase removes them server-side — in a hosted
- * tenant as well as the dev shell — and each of those cards cascades on to its
+ * `cascadeDelete: true`, so PocketBase removes them server-side — in every
+ * deployment — and each of those cards cascades on to its
  * own checklist items, comments and attachments.
  *
  * The cascade is invisible from the client, which is exactly why the caller

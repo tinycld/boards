@@ -32,8 +32,8 @@
 //    {"project": B} — the rule passes on A and the write lands on B, carrying
 //    role:"owner" with it. Idiom from calendar/pb-migrations/1830000008:
 //    (@request.body.x:isset = false || @request.body.x = x).
-//    The pin lives in the RULE, not a Go hook: a hosted tenant runs no feature
-//    Go, so the rule is the entire authorization.
+//    The pin lives in the RULE, not a Go hook: the rule is the entire
+//    authorization for every path that does not run through a hook.
 //
 // 3. `@request.auth.disabled != true`, never `= false`, so a record written
 //    before the field existed — value absent rather than false — still passes.

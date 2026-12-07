@@ -1,4 +1,5 @@
 import { Tooltip } from '@tinycld/core/components/Tooltip'
+import { selectedA11y } from '@tinycld/core/lib/a11y-state'
 import { useThemeColor } from '@tinycld/core/lib/use-app-theme'
 import { Menu } from '@tinycld/core/ui/menu'
 import { ChartGantt, Columns3, List, ListTree } from 'lucide-react-native'
@@ -98,7 +99,7 @@ function Segment({
             <Pressable
                 testID={`boards-view-${mode}`}
                 accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
+                {...selectedA11y(isActive)}
                 accessibilityLabel={`${label} view`}
                 onPress={onPress}
                 className={`items-center justify-center w-6 h-5 rounded ${isActive ? 'bg-foreground/10' : ''}`}

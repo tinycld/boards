@@ -3,7 +3,8 @@ import type { PackageNotifyEvents } from '@tinycld/core/lib/notify/registry'
 declare module '@tinycld/core/lib/notify/events' {
     interface NotificationEvents {
         'boards.attachment_failed': { card: string; name: string }
-        // Meant for a file dropped on a card whose type hides Attachments. Nothing emits it yet.
+        // A file dropped on a card whose type hides Attachments: on the card face
+        // (useCardFileDrop) or on the open card (CardDetail's useCardDetailDrop).
         'boards.attachment_refused': { card: string; name: string }
         'boards.card_moved': { board: string; key: string }
         'boards.sprint_completed': { sprint: string; completed: number; rolled: number }

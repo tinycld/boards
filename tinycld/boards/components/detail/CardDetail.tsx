@@ -9,6 +9,7 @@ import { useCardForm } from '../../forms/use-card-form'
 import { useFieldVisibility } from '../../forms/use-field-visibility'
 import { useAttachmentMutations } from '../../hooks/useAttachmentMutations'
 import { useCardDetail } from '../../hooks/useCardDetail'
+import { refuseDroppedFiles } from '../../hooks/useCardFileDrop'
 import { useCommentMutations } from '../../hooks/useCommentMutations'
 import { useProjectRole } from '../../hooks/useProjectRole'
 import { useCommentReplyStore } from '../../stores/comment-reply-store'
@@ -92,12 +93,7 @@ export function CardDetail(props: CardDetailProps) {
     const cardForm = useCardForm(card.id)
     const isFieldVisible = useFieldVisibility(cardForm.edit, cardForm.context)
     const formValue = useCardFormValue(props, role, openLabelManager, isFieldVisible)
-    // Non-throwing: a card opened from the PUBLIC board has no session, and
-    // the default useAuth() turns that screen into an error boundary.
-    const { user } = useAuth({ throwIfAnon: false })
-    // Only the drop path needs this here; the attachments section owns the
-    // picker and the rows. Both write through the same upload store.
-    const { uploadFiles } = useAttachmentMutations(card.id, projectId, user?.id ?? '')
+    const drop = useCardDetailDrop(card.id, projectId, isFieldVisible('attachments'))
     const scroll: SectionsScroll = { rowClassName: `px-6 ${widthClass}` }
 
     return (
@@ -107,9 +103,9 @@ export function CardDetail(props: CardDetailProps) {
                 is no drag source to begin with. */}
             <DropZone
                 testID="card-drop-zone"
-                isEnabled={role.canEdit && isFieldVisible('attachments')}
-                onDrop={files => uploadFiles(filesToPicked(files))}
-                label="Drop to attach"
+                isEnabled={role.canEdit}
+                onDrop={drop.onDrop}
+                label={drop.label}
             >
                 <CardFormProvider value={formValue}>
                     <CardDescriptionProvider
@@ -189,6 +185,30 @@ function CommentComposerBody({
 }
 
 type CardRole = Pick<CardFormValue, 'canEdit' | 'canComment' | 'isOwner'>
+
+/**
+ * What a file dropped on the open card does. A card whose type hides
+ * Attachments still takes the drop, so the browser does not open the file in
+ * place of the app, and refuses it with a message, as the card face does.
+ */
+function useCardDetailDrop(cardId: string, projectId: string, acceptsFiles: boolean) {
+    // Non-throwing: a card opened from the PUBLIC board has no session, and
+    // the default useAuth() turns that screen into an error boundary.
+    const { user } = useAuth({ throwIfAnon: false })
+    // Only the drop path needs this here; the attachments section owns the
+    // picker and the rows. Both write through the same upload store.
+    const { uploadFiles } = useAttachmentMutations(cardId, projectId, user?.id ?? '')
+    if (!acceptsFiles) {
+        return {
+            label: "This card's type has no attachments",
+            onDrop: (files: File[]) => refuseDroppedFiles(cardId, files),
+        }
+    }
+    return {
+        label: 'Drop to attach',
+        onDrop: (files: File[]) => uploadFiles(filesToPicked(files)),
+    }
+}
 
 /**
  * What the card's host components render from. Memoized on its parts: every

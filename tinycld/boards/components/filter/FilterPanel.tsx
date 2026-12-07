@@ -1,4 +1,5 @@
 import { Avatar } from '@tinycld/core/components/Avatar'
+import { choiceA11y } from '@tinycld/core/lib/a11y-state'
 import { useThemeColor } from '@tinycld/core/lib/use-app-theme'
 import { PlainInput } from '@tinycld/core/ui/PlainInput'
 import { usePopoverContext } from '@tinycld/core/ui/popover'
@@ -285,8 +286,7 @@ function OptionRow({
     const primaryColor = useThemeColor('primary')
     return (
         <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: isSelected }}
+            {...choiceA11y('checkbox', isSelected)}
             accessibilityLabel={label}
             onPress={onPress}
             className={`flex-row items-center gap-2 px-3 py-1.5 hover:bg-foreground/5 ${isSelected ? 'bg-primary/5' : ''}`}

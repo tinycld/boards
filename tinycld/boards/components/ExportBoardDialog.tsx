@@ -1,3 +1,4 @@
+import { choiceA11y } from '@tinycld/core/lib/a11y-state'
 import { Dialog } from '@tinycld/core/ui/dialog'
 import { FileJson, FileSpreadsheet } from 'lucide-react-native'
 import { useState } from 'react'
@@ -49,8 +50,7 @@ function FormatRow({
     const Icon = option.icon
     return (
         <Pressable
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected }}
+            {...choiceA11y('radio', isSelected)}
             accessibilityLabel={option.label}
             testID={`boards-export-${option.format}`}
             onPress={onSelect}

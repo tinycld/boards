@@ -8,13 +8,14 @@ import { type Href, useLocalSearchParams } from 'expo-router'
 import { materialize } from 'pbtsdb'
 import { useSyncExternalStore } from 'react'
 import { View } from 'react-native'
+import { BoardPicker } from '../components/BoardPicker'
 import { NoBoards } from '../components/EmptyBoard'
-import { NewBoardDialog } from '../components/NewBoardDialog'
 import { resolveActiveProjectId, useBoardList } from '../hooks/useActiveBoard'
 import { useBoardLiveQuery } from '../hooks/useBoardLiveQuery'
 import { boardHref, boardSegment, paramString, peekHref } from '../lib/board-route'
 import { formatCardKey, parseCardKey } from '../lib/card-key'
 import { useBoardsUIStore } from '../stores/boards-ui-store'
+import type { BoardsProjects } from '../types'
 
 /**
  * The bare `/a/boards`: send the reader to a board.
@@ -22,7 +23,8 @@ import { useBoardsUIStore } from '../stores/boards-ui-store'
  * The board is in the URL now, so this route renders nothing of its own — it
  * redirects to the last board the reader had open (the persisted
  * `activeProjectId`), falling back to the first live one, and shows the
- * no-boards call-to-action only when there is nowhere to go.
+ * no-boards call-to-action only when there is nowhere to go. A press before
+ * the redirect lands cancels it; the route then shows a board picker.
  *
  * A `?focused=` param is honoured on the way through. Core mints
  * `/a/boards?focused=<record>` for every package's mention notifications, and
@@ -45,25 +47,40 @@ export default function BoardsIndex() {
     const projectId = resolveActiveProjectId(activeProjectId, projects, archivedProjects)
     const board = [...projects, ...archivedProjects].find(p => p.id === projectId)
     const target = focusedLink.href ?? (board ? boardHref(orgHref, boardSegment(board)) : null)
-    useLandingRedirect(appHref('boards'), isLoading ? null : target)
+    const landing = useLandingRedirect(appHref('boards'), isLoading ? null : target)
 
-    if (isLoading) {
-        return (
-            <View className="flex-1 bg-background">
-                <DocumentTitle pkg="Boards" title="Boards" />
-                <LoadingState />
-            </View>
-        )
-    }
-    if (target) return null
-
+    // The New board dialog is mounted once, by the boards layout, so it lives
+    // on when this route redirects to a board with the dialog open.
     return (
-        <View className="flex-1 bg-background">
+        <View className="flex-1 bg-background" testID="boards-index">
             <DocumentTitle pkg="Boards" title="Boards" />
-            <NoBoards />
-            <NewBoardDialog />
+            <IndexBody
+                isLoading={isLoading}
+                hasTarget={target !== null}
+                isCancelled={landing.isCancelled}
+                projects={projects}
+            />
         </View>
     )
+}
+
+interface IndexBodyProps {
+    isLoading: boolean
+    hasTarget: boolean
+    /** A press cancelled the redirect, so the reader picks the board. */
+    isCancelled: boolean
+    projects: BoardsProjects[]
+}
+
+/**
+ * A spinner while loading; nothing while the redirect to a board is under way;
+ * the board picker when a press cancelled it; else the no-boards call-to-action.
+ */
+function IndexBody({ isLoading, hasTarget, isCancelled, projects }: IndexBodyProps) {
+    if (isLoading) return <LoadingState />
+    if (!hasTarget) return <NoBoards />
+    if (isCancelled) return <BoardPicker projects={projects} />
+    return null
 }
 
 /**

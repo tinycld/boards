@@ -11,7 +11,6 @@ import { BoardCanvas } from './BoardCanvas'
 import { BoardHeader } from './BoardHeader'
 import { BoardBacklog } from './backlog/BoardBacklog'
 import { CardCreateDialog } from './CardCreateDialog'
-import { NewBoardDialog } from './NewBoardDialog'
 import { ProjectWash } from './ProjectWash'
 import { BoardTable } from './table/BoardTable'
 import { BoardTimeline } from './timeline/BoardTimeline'
@@ -52,7 +51,6 @@ export const BoardChrome = memo(function BoardChrome({
             <BoardView project={project} viewMode={viewMode} />
             <CardCreateDialog projectId={project.id} />
             <ArchivedCardsPanel project={project} />
-            <NewBoardDialog />
         </View>
     )
 })
@@ -78,7 +76,6 @@ export function BoardNotFound() {
             <Text className="text-[15px] font-semibold text-foreground">
                 This board doesn’t exist or you don’t have access to it
             </Text>
-            <NewBoardDialog />
         </View>
     )
 }

@@ -22,6 +22,7 @@ desktop if you have push turned on — when:
   many of those one edit changes, you hear about it once
 - a card you watch or are assigned is **due soon** (within two days) or
   becomes **overdue** — once each, per due date
+- a sprint on a board you belong to starts or completes
 
 You are never notified about your own actions. A change made by a
 [board rule](help://boards:rules) shows as done by "A rule".
@@ -42,5 +43,6 @@ follow across all your boards.
 
 Each kind of card notification has its own switch under **Settings →
 Notifications**, in the **Boards** group: mentions, assignments,
-replies, changes to watched cards, and due-date reminders. Turning one off
+replies, reactions to your comments, changes to watched cards, due-date
+reminders, and sprint starts and completions. Turning one off
 stops both the bell and push for that kind; the others keep working.

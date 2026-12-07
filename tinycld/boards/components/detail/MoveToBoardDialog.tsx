@@ -1,4 +1,5 @@
 import { EmptyState } from '@tinycld/core/components/EmptyState'
+import { choiceA11y } from '@tinycld/core/lib/a11y-state'
 import { useThemeColor } from '@tinycld/core/lib/use-app-theme'
 import { Dialog } from '@tinycld/core/ui/dialog'
 import { useForm, zodResolver } from '@tinycld/core/ui/form'
@@ -167,8 +168,7 @@ function ChoiceRow({
     const primaryColor = useThemeColor('primary')
     return (
         <Pressable
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected }}
+            {...choiceA11y('radio', isSelected)}
             accessibilityLabel={label}
             testID={testID}
             onPress={onPress}

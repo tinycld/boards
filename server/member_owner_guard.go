@@ -38,9 +38,8 @@ func hasOtherProjectOwner(app core.App, projectID, excludeRowID string) (bool, e
 // UI; this hook refuses them at the API, where a client that ignores the UI
 // still lands. Neither replaces the other — the dialog cannot bind a caller who
 // never loads it, and this hook cannot explain itself in a form. Both run in
-// every composition: the generated registrar is handed to the hosted-tenant and
-// single-org paths alike (see register.go's note correcting the older
-// "a tenant runs no feature Go" claim).
+// every deployment: the generated registrar registers this package's Go
+// unconditionally (see register.go).
 func registerMemberLastOwnerGuard(app core.App) {
 	app.OnRecordUpdateRequest("boards_project_members").BindFunc(func(e *core.RecordRequestEvent) error {
 		original := e.Record.Original()

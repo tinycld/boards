@@ -7,7 +7,7 @@ import {
     TEST_COLLABORATOR_EMAIL,
 } from '@tinycld/core/e2e-helpers'
 import { chooseFile, pngFile } from './file-helpers'
-import { addField, buildSeverityType, pick } from './forms-helpers'
+import { addField, buildSeverityType, canvas, pick, propControl, properties } from './forms-helpers'
 import {
     boardCard,
     cardSurface,
@@ -59,6 +59,49 @@ async function createTypedCard(
     await page.getByTestId('form-wizard-next').click()
     await expect(page.getByTestId('card-create-dialog')).toHaveCount(0)
     await expect(boardCard(page, title)).toBeVisible()
+}
+
+/**
+ * One real HTML5 file drag event carrying a text file. Constructed in-page
+ * because Playwright has no first-class OS file drag.
+ */
+async function fileDragEvent(target: Locator, type: 'dragenter' | 'drop', name: string) {
+    await target.evaluate(
+        (el, { type, name }) => {
+            const dataTransfer = new DataTransfer()
+            dataTransfer.items.add(
+                new File([new Uint8Array([104, 105])], name, { type: 'text/plain' })
+            )
+            el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
+        },
+        { type, name }
+    )
+}
+
+/** A file drag onto `target`: dragenter, then drop. */
+async function dropFile(target: Locator, name: string) {
+    await fileDragEvent(target, 'dragenter', name)
+    await fileDragEvent(target, 'drop', name)
+}
+
+/**
+ * Builds a card type whose Attachments built-in is hidden, on a fresh board,
+ * and creates one card of it.
+ */
+async function createCardWithoutAttachments(page: Page, title: string) {
+    const id = stamp()
+    const typeName = `NoFiles ${id}`
+    await buildSeverityType(page, typeName, async () => {
+        // Select the Attachments built-in on the canvas, then hide it.
+        await canvas(page)
+            .getByTestId('form-field-attachments-box')
+            .click({ position: { x: 4, y: 4 } })
+        await expect(properties(page).getByTestId('form-prop-key')).toContainText('attachments')
+        await propControl(page, 'hidden').click()
+    })
+    await navigateToPackage(page, 'boards')
+    await createBoard(page, `nofiles-${id}`)
+    await createTypedCard(page, typeName, title)
 }
 
 /**
@@ -214,6 +257,44 @@ test.describe('Card types', () => {
         } finally {
             await reader.close()
         }
+    })
+
+    test('a file dropped on a card whose type hides Attachments is refused with a message', async ({
+        page,
+    }) => {
+        const title = 'No files here'
+        await login(page)
+        await createCardWithoutAttachments(page, title)
+
+        const face = boardCard(page, title)
+        await dropFile(face, 'refused.txt')
+
+        await expect(page.getByText('File not attached', { exact: true })).toBeVisible()
+        await expect(page.getByText(/refused\.txt was not attached/)).toBeVisible()
+        // Nothing was uploaded: the face grows no paperclip count.
+        await expect(face.getByText('1', { exact: true })).toHaveCount(0)
+    })
+
+    test('a file dropped on an open card whose type hides Attachments is refused with a message', async ({
+        page,
+    }) => {
+        const title = 'Open and no files'
+        await login(page)
+        await createCardWithoutAttachments(page, title)
+        await openCard(page, title)
+
+        // The open card catches the drag, so the browser does not open the
+        // file in place of the app, and its overlay says the file will not attach.
+        const zone = page.getByTestId('card-drop-zone')
+        await fileDragEvent(zone, 'dragenter', 'refused-open.txt')
+        await expect(zone.getByText("This card's type has no attachments")).toBeVisible()
+        await fileDragEvent(zone, 'drop', 'refused-open.txt')
+
+        await expect(page.getByText('File not attached', { exact: true })).toBeVisible()
+        await expect(page.getByText(/refused-open\.txt was not attached/)).toBeVisible()
+        await expect(cardSurface(page).getByText('refused-open.txt', { exact: true })).toHaveCount(
+            0
+        )
     })
 
     test('a shared board shows a typed card read-only', async ({ page, browser }) => {

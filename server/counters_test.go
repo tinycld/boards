@@ -9,7 +9,7 @@ import (
 // The board-face counters.
 //
 // These are NOT rule tests: the RLS suites deliberately bind no hooks, because
-// they measure what a hosted tenant runs (rules alone). This file is the other
+// they measure the rules alone. This file is the other
 // half — it calls recountCard directly, so the arithmetic is proven without
 // depending on hook wiring, and then proves the wiring separately.
 

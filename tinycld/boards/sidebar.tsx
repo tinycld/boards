@@ -6,7 +6,7 @@ import {
     SidebarNav,
 } from '@tinycld/core/components/sidebar-primitives'
 import { openHelpPackage } from '@tinycld/core/lib/help/open-help'
-import { useOrgHref } from '@tinycld/core/lib/org-routes'
+import { appHref, useOrgHref } from '@tinycld/core/lib/org-routes'
 import { useUrl } from '@tinycld/core/lib/use-url'
 import { useRouter } from 'expo-router'
 import { Archive, HelpCircle, UserCheck } from 'lucide-react-native'
@@ -41,9 +41,14 @@ export default function BoardsSidebar() {
     // would be a step where Back seems to do nothing. With a card open on it,
     // the press closes the card instead, back to the bare board in one step,
     // as Escape does.
+    //
+    // From the bare /a/boards (its landing redirect cancelled by a press), a
+    // replace, as the redirect would have done: Back to a pushed-over /a/boards
+    // would start a new landing that sends the reader straight back to a board.
     const selectBoard = (project: BoardsProjects) => {
         const href = boardHref(orgHref, boardSegment(project))
-        if (project.id !== activeProjectId) router.push(href)
+        if (pathname === appHref('boards')) router.replace(href)
+        else if (project.id !== activeProjectId) router.push(href)
         else if (pathNamesCard(pathname)) router.dismissTo(href)
     }
 

@@ -16,12 +16,15 @@ files under that field, not under Attachments.
 On a computer you can also drag files straight onto the open card — anywhere on
 it will do, and a dashed outline appears to confirm the card will take them.
 This works whether or not the attachments section is showing: the section
-appears to receive the file.
+appears to receive the file. A card whose type hides Attachments does not take
+the file: the outline says so, and a message tells you that the file was not
+attached.
 
 You don't even have to open the card first: drop a file onto any card on the
 board and it attaches there. The card you are over highlights so you can see
 which one will take the file, and its paperclip count updates when the upload
-finishes.
+finishes. A card whose type hides Attachments does not take files: a message
+tells you that the file was not attached.
 
 An image dropped onto a card's *description* does a little more: it uploads as
 an attachment and appears in the text right where you dropped it. See

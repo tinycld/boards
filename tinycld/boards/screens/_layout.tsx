@@ -1,5 +1,6 @@
 import { useEditorNeeded } from '@tinycld/core/lib/editor/warm'
 import { Stack } from 'expo-router'
+import { NewBoardDialog } from '../components/NewBoardDialog'
 import { useMembershipSync } from '../hooks/useMembershipSync'
 
 /**
@@ -33,6 +34,20 @@ export default function BoardsLayout() {
     // No push/pop animation: a card opens as a change of content, not a
     // drill-down. The platform default slid the card page in from the right
     // and back out on close, which read as a page transition on a phone.
+    //
+    // The New board dialog is mounted here, once, not per screen: the bare
+    // /a/boards can redirect to a board while the dialog is open, and a
+    // per-screen copy was then replaced by a new, empty one, losing what the
+    // user had typed or the import's result. Here it also opens from My cards.
+    return (
+        <>
+            <BoardsStack />
+            <NewBoardDialog />
+        </>
+    )
+}
+
+function BoardsStack() {
     return (
         <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
             {/*

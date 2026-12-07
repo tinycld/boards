@@ -405,7 +405,8 @@ slot, assembles the rest of the workspace (the `tinycld` member + the workspace
   (`boards-due`, `boards-sprints`), `quota` (attachments count against the
   storage ceiling by their `size` column), `migrations`, `server`, `cli`,
   `collections`, `automation`, `notifications` (the notify event catalog in
-  `notify-events.ts`), `forms` (cards are a forms host: `forms/hosts.ts`,
+  `notify-events.ts`), `notificationTypes` (the server notification types,
+  each with a switch under Settings → Notifications), `forms` (cards are a forms host: `forms/hosts.ts`,
   `forms/ui.ts`), `seed`, `repository`, `peerVersions`
 - `package.json` — name, exports map, `tinycld-pkg` scripts, peer deps
 - `tsconfig.json` — extends the app shell's package tsconfig base
@@ -444,7 +445,8 @@ slot, assembles the rest of the workspace (the `tinycld` member + the workspace
 - `cli/` — Go source for this package's `tinycld` command group
 - `tinycld/boards/` — the TypeScript surface: `screens/` (`index.tsx`
   redirects to the last or first board and shows the no-boards prompt only
-  when there is none; then a board, a card, and My cards, under a `_layout`
+  when there is none; a press before the redirect lands cancels it, and the
+  route then shows a board picker (`components/BoardPicker.tsx`); then a board, a card, and My cards, under a `_layout`
   that also keeps the board list in step with membership grants and
   revocations),
   `public-screens/[token].tsx` (the share-link page at `/p/boards/<token>`,

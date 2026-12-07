@@ -1,3 +1,4 @@
+import { pressedA11y } from '@tinycld/core/lib/a11y-state'
 import { fromDateString } from '@tinycld/core/lib/dates'
 import { useThemeColor } from '@tinycld/core/lib/use-app-theme'
 import { useMemo, useState } from 'react'
@@ -66,7 +67,7 @@ function KindButton({
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
+            {...pressedA11y(isActive)}
             onPress={onPress}
             className={`rounded-full px-2.5 py-[3px] border ${isActive ? 'border-primary bg-primary/10' : 'border-border'}`}
         >

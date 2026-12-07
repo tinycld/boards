@@ -105,14 +105,9 @@ func registerFormReaders() {
 // them. The *_rls_test.go files in this directory are what hold that line; they
 // bind no hooks and measure the rule engine alone.
 //
-// NOTE: earlier comments across this package justified the above with "a hosted
-// multi-org tenant runs no feature Go at all". That is not true, and anything
-// relying on it should be re-read. tinycld/server/main.go hands the SAME
-// generated registerPackageExtensions to the tenant path and the single-org
-// path ("the SAME generated registrar serves both modes … the artifact is the
-// gate"), and multi-org/README.md says a tenant "registers its linked feature Go
-// unconditionally". So this file DOES run on a hosted tenant. The rule-first
-// design stands on its own merits above; the old rationale was simply wrong.
+// This file runs in every deployment: the generated registerPackageExtensions
+// registers it unconditionally. The rule-first design stands on its own merits
+// above, not on any deployment that skips feature Go.
 //
 // What lives here is what a rule genuinely cannot express: hooks that own
 // server-side columns (card numbers, counters and rollups — a rule cannot
@@ -126,9 +121,9 @@ func registerFormReaders() {
 func Register(app *pocketbase.PocketBase) {
 	registerShared(app)
 	// Boards binds no listener and mounts no protocol server, so this single
-	// entry point serves the single-org app and a multi-org tenant
-	// identically. If hosted behavior must ever differ, detect it with
-	// coreserver.GetEmbeddedContext — never fork registerShared.
+	// entry point serves every deployment identically. If behavior must ever
+	// differ, detect it with coreserver.GetEmbeddedContext — never fork
+	// registerShared.
 }
 
 // registerShared is the single source of truth for what BOTH compositions run.
@@ -246,8 +241,7 @@ func registerShared(app *pocketbase.PocketBase) {
 	fts.RegisterSync(app, ftsConfigFor(app))
 
 	// Boards' contribution to the federated GET /api/search. Registered here
-	// rather than in Register so a hosted tenant and a self-hosted deployment
-	// search identically.
+	// rather than in Register so every deployment searches identically.
 	search.RegisterSources(searchSource())
 
 	registerShareLinkEndpoints(app, rt)
