@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
-import { login, navigateToPackage } from '@tinycld/core/e2e-helpers'
+import { login } from '@tinycld/core/e2e-helpers'
 import { holdRequests } from './helpers'
 
 // The bare /a/boards sends the reader on to a board. A press made before that
@@ -18,9 +18,11 @@ const PHONE = { width: 390, height: 844 }
 const BOARD_LIST = /\/api\/collections\/boards_projects\/records/
 
 async function landWithRedirectCancelled(page: Page) {
-    await login(page)
+    // Hold before sign-in and start at the bare /a/boards: the post-login
+    // landing goes to the user's last place, often a board other specs opened,
+    // and would pass /a/boards before a hold set after login.
     const release = await holdRequests(page, 'GET', BOARD_LIST)
-    await navigateToPackage(page, 'boards')
+    await login(page, { startAt: '/a/boards' })
     // The landing starts when the index screen renders, which can be after the
     // package is marked active (its chunk may still be loading). A press before
     // that is not a cancel, so wait for the screen first.
