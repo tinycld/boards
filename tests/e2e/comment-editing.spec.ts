@@ -77,9 +77,23 @@ async function postComment(page: Page, body: string) {
     await expect(editor).toHaveText('')
 }
 
+/**
+ * The comment's prose, once it is the press target that opens an edit.
+ *
+ * The body becomes that target only after the card's children query has
+ * settled (ActivitySection gates `canComment` on `isReady`). Before that the
+ * same text renders as plain prose, and a click on it does nothing. A comment
+ * posted on a card that was just created can show while that query still
+ * loads, so wait for the press target, not only for the text.
+ */
+async function editableBody(page: Page, bodyText: string) {
+    await expect(page.getByLabel('Edit comment').filter({ hasText: bodyText })).toBeVisible()
+    return page.getByText(bodyText, { exact: true })
+}
+
 /** Open the inline editor by clicking the comment's own prose. */
 async function beginEdit(page: Page, bodyText: string) {
-    await page.getByText(bodyText, { exact: true }).click()
+    await (await editableBody(page, bodyText)).click()
     await expect(commentEditor(page)).toBeVisible()
     await expect(commentEditor(page)).toContainText(bodyText)
 }
@@ -126,7 +140,8 @@ test.describe('Boards — editing comments', () => {
         // Click at the very START of the text, so a caret placed here and one
         // parked at the end are far apart. `position` keeps the press inside
         // the pressable that opens the edit.
-        await page.getByText('Alpha line', { exact: true }).click({ position: { x: 2, y: 8 } })
+        const alpha = await editableBody(page, 'Alpha line')
+        await alpha.click({ position: { x: 2, y: 8 } })
 
         const editor = commentEditor(page)
         await expect(editor).toBeVisible()
