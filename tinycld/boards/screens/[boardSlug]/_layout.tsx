@@ -108,7 +108,10 @@ function BoardWithCards({ boardSlug, isParked }: { boardSlug: string; isParked: 
                                 pointerEvents={childStackPointerEvents(topCardSegment)}
                                 style={StyleSheet.absoluteFill}
                             >
-                                <Stack screenOptions={CHILD_OPTIONS}>
+                                <Stack
+                                    screenOptions={CHILD_OPTIONS}
+                                    unstable_nativeProps={CHILD_STACK_NATIVE_PROPS}
+                                >
                                     <Stack.Screen name="[card]" options={cardScreenOptions} />
                                 </Stack>
                             </View>
@@ -211,6 +214,16 @@ const CHILD_OPTIONS = {
     animation: 'none',
     presentation: 'transparentModal',
     contentStyle: { backgroundColor: 'transparent' },
+} as const
+
+/**
+ * The native stack paints its own container in the theme background unless its
+ * parent screen is a transparent presentation, and the board's screen is not.
+ * That container lies over the whole board, so it must be transparent or the
+ * board is hidden on iOS and Android.
+ */
+const CHILD_STACK_NATIVE_PROPS = {
+    nativeContainerStyle: { backgroundColor: 'transparent' },
 } as const
 
 /**
