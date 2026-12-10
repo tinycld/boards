@@ -24,8 +24,7 @@ export interface CardRect {
  * keyboard keeps the mouse path.
  */
 export function focusedCardRect(cardId: string): CardRect | null {
-    if (Platform.OS !== 'web') return null
-    if (typeof document === 'undefined') return null
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return null
     // The card face on the canvas, or the row in the backlog — whichever is
     // on screen for this card.
     const node =

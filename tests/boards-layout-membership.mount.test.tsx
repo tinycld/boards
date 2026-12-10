@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+// A static import (vi.mock is hoisted above it): the layout's module graph then
+// loads while the file is collected, not inside the first test, where a cold
+// load under a full-suite run went past the 5 s test timeout.
+import BoardsLayout from '../tinycld/boards/screens/_layout'
 
 // The boards section's layout watches the user's memberships (useMembershipSync)
 // for as long as the section is open, and only then: membership rows file every
@@ -71,7 +75,6 @@ afterEach(() => {
 
 describe('boards section layout', () => {
     it("drops a revoked board's cached rows while the section is open", async () => {
-        const { default: BoardsLayout } = await import('../tinycld/boards/screens/_layout')
         render(<BoardsLayout />)
         // Let the membership query settle before the revocation.
         await new Promise(resolve => setTimeout(resolve, 20))
@@ -91,7 +94,6 @@ describe('boards section layout', () => {
     })
 
     it('stops watching once the section unmounts', async () => {
-        const { default: BoardsLayout } = await import('../tinycld/boards/screens/_layout')
         const view = render(<BoardsLayout />)
         await new Promise(resolve => setTimeout(resolve, 20))
         view.unmount()
