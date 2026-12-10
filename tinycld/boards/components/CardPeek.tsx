@@ -112,6 +112,11 @@ function CardPeekPanel({ project, entry }: { project: BoardProject; entry: CardE
                             right: -insets.right,
                             width: width + insets.right,
                             paddingRight: insets.right,
+                            // On native the card stack is a transparent modal over
+                            // the whole window, so the panel reaches under the
+                            // status bar and the home indicator: pad clear of both.
+                            paddingTop: insets.top,
+                            paddingBottom: insets.bottom,
                         },
                         animatedStyle,
                     ]}

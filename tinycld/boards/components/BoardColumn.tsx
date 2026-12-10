@@ -805,6 +805,14 @@ interface ColumnCardsProps {
 }
 
 /**
+ * The card stack (its DraxView and its ScrollView) is as tall as its cards and
+ * shrinks when the column box reaches its cap, so the ScrollView scrolls. A
+ * content-sized basis: `flex: 1` sets a zero basis on native, which gave the
+ * stack no height in the content-sized box, while web resolved it from content.
+ */
+const CARD_STACK_STYLE = { flexGrow: 0, flexShrink: 1, minHeight: 0 } as const
+
+/**
  * The column's card stack, as a Drax sortable list. Cross-column moves are
  * handled by the board container (useBoardDnd's onTransfer); this list only
  * commits same-column reorders. The container mounts even when the column is
@@ -905,7 +913,9 @@ const ColumnCards = memo(function ColumnCards({
                 // never becomes a scroll region: web silently clips at
                 // max-h-full and native spills past it, shoving the composer
                 // out. SortableContainer merges this into its own style.
-                style: { flex: 1, minHeight: 0 },
+                // Not `flex: 1`: on native that is a zero flex basis, and in the
+                // content-sized column box the card stack then got no height.
+                style: CARD_STACK_STYLE,
                 registration: registration =>
                     registerMeasure(list.id, registration ? () => registration.measure() : null),
                 onMonitorDragEnter: updateReceiving,
@@ -921,7 +931,7 @@ const ColumnCards = memo(function ColumnCards({
                 // minimum size floors it at its content height, so flexShrink
                 // alone can never take it below the card stack and no overflow
                 // — hence no scrolling — ever occurs.
-                style={{ flex: 1, minHeight: 0 }}
+                style={CARD_STACK_STYLE}
                 contentContainerClassName="gap-2 p-0.5"
                 // A finger-sized landing area when the column has no cards. No
                 // empty-state text: the composer below is the affordance, and
