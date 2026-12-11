@@ -2,6 +2,8 @@ import { Avatar } from '@tinycld/core/components/Avatar'
 import { PresenceAvatars } from '@tinycld/core/components/PresenceAvatars'
 import { ResponsiveToolbar, type ToolbarItem } from '@tinycld/core/components/ResponsiveToolbar'
 import { Tooltip } from '@tinycld/core/components/Tooltip'
+import { useBreakpoint } from '@tinycld/core/components/workspace/useBreakpoint'
+import { useWorkspaceStore } from '@tinycld/core/lib/stores/workspace-store'
 import { useThemeColor } from '@tinycld/core/lib/use-app-theme'
 import { useCurrentRole } from '@tinycld/core/lib/use-current-role'
 import { PlainInput } from '@tinycld/core/ui/PlainInput'
@@ -10,6 +12,7 @@ import {
     Archive,
     ArrowUpDown,
     Columns3,
+    Menu,
     MoreHorizontal,
     Rows2,
     Rows3,
@@ -128,23 +131,42 @@ function useHeaderItems({
     const openArchivedPanel = useBoardsUIStore(s => s.openArchivedPanel)
     const mutedColor = useThemeColor('muted')
     const primaryColor = useThemeColor('primary')
+    const isMobile = useBreakpoint() === 'mobile'
+    const setDrawerOpen = useWorkspaceStore(s => s.setDrawerOpen)
 
-    const items: ToolbarItem[] = [
-        {
+    const items: ToolbarItem[] = []
+    // On a phone the board list is in the slide-in drawer, and its only other
+    // way in is an edge swipe that people do not find. Without this button a
+    // phone has no visible way to switch boards.
+    if (isMobile) {
+        items.push({
             type: 'custom',
-            key: 'title',
-            // The name truncates down to a floor before any control folds.
-            minWidth: 160,
+            key: 'drawer',
             element: (
-                <TitleBlock
-                    project={project}
-                    cardCount={cardCount}
-                    isRenaming={isRenaming}
-                    onRenamed={onRenamed}
+                <HeaderButton
+                    label="Show boards"
+                    icon={Menu}
+                    color={mutedColor}
+                    testID="boards-drawer-toggle"
+                    onPress={() => setDrawerOpen(true)}
                 />
             ),
-        },
-    ]
+        })
+    }
+    items.push({
+        type: 'custom',
+        key: 'title',
+        // The name truncates down to a floor before any control folds.
+        minWidth: 160,
+        element: (
+            <TitleBlock
+                project={project}
+                cardCount={cardCount}
+                isRenaming={isRenaming}
+                onRenamed={onRenamed}
+            />
+        ),
+    })
     // Names the caller's role on boards they cannot edit. The affordance gates
     // (no composers, no drag) already ENFORCE read-only; this is the one place
     // that EXPLAINS it — without it a shared board just looks broken ("why
