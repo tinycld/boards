@@ -52,6 +52,10 @@ menu at its right end, each as a submenu. Anything this help says to click in
 the top bar or the bulk bar may be under one of those menus on a phone or a
 narrow window.
 
+On a phone, the list of boards is not on screen. To switch boards, tap the menu
+button (☰) at the left of the top bar, or swipe in from the left edge of the
+screen, then tap a board.
+
 ## Moving cards by drag and drop
 
 To move a card, drag it anywhere you like — within its list to reorder, or
